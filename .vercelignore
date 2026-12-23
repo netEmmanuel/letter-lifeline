@@ -1,0 +1,6 @@
+.env
+.env.*
+node_modules
+dev-server.mjs
+AI_CHECKPOINT.md
+CLAUDE.md

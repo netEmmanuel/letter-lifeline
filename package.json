@@ -1,0 +1,11 @@
+{
+  "name": "letter-lifeline",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^1.30.0"
+  }
+}

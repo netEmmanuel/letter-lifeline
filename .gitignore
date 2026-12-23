@@ -1,0 +1,10 @@
+.env*
+!.env.example
+.vercel
+node_modules
+.DS_Store
+# private working notes
+AI_CHECKPOINT.md
+CLAUDE.md
+.impeccable
+screenshots/

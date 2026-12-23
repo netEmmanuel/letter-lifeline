@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Letter Lifeline</title>
+<meta name="description" content="Photo of any official letter in, plain-English action plan out, in your language. Free, no sign-up.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23111'/><path d='M16 22h32v22H16z' fill='none' stroke='white' stroke-width='3.5' stroke-linejoin='round'/><path d='M16 22l16 12 16-12' fill='none' stroke='white' stroke-width='3.5' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
+<style>
+/* Style reference: Notion "warm paper notebook" (Refero Styles). Warm canvas, white cards with
+   hairline borders, no shadows or gradients, one blue primary action, sparse colour pills. */
+:root{
+  --canvas:#f6f5f4; --card:#ffffff; --hair:rgba(0,0,0,.08); --hair-strong:rgba(0,0,0,.14);
+  --ink:rgba(0,0,0,.92); --body:#37352f; --muted:#615d59; --faint:#6b6661;
+  --blue:#0075de; --blue-ink:#ffffff; --sky:#e6f3fe; --blue-text:#005bb0;
+  --ok:#1f7a45; --ok-bg:#e9f5ee; --warn:#8a5a00; --warn-bg:#fdf3dc; --bad:#c4321e; --bad-bg:#fdece9;
+  --marigold:#ffb110; --focus:#0075de;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--canvas);color:var(--body);font:400 16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 64px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 40px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink);font-size:15px;letter-spacing:-.01em}
+.mark{width:28px;height:28px;border-radius:7px;background:var(--ink);display:grid;place-items:center;flex:none}
+.mark svg{width:16px;height:16px}
+.tagpill{font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--hair-strong);border-radius:9999px;padding:3px 10px;white-space:nowrap}
+.hero h1{font-size:40px;line-height:1.08;font-weight:700;letter-spacing:-.035em;color:var(--ink);margin:0 0 14px}
+.hero h1 .hl{background:var(--marigold);color:#1a1300;border-radius:9999px;padding:0 .28em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hero p{font-family:"Source Serif 4",Georgia,serif;font-size:19px;line-height:1.5;color:var(--muted);margin:0 0 28px}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:20px;margin-bottom:12px}
+.step{font-size:13px;font-weight:500;color:var(--faint);margin:0 0 2px}
+.step-title{font-size:18px;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin:0 0 14px}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px dashed var(--hair-strong);border-radius:12px;padding:24px 14px;text-align:center;cursor:pointer;min-height:148px;background:var(--canvas);transition:border-color .2s ease,background .2s ease}
+.drop:hover,.drop:focus-within{border-color:var(--blue);background:var(--sky)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop .icon{width:28px;height:28px;color:var(--muted);margin-bottom:4px}
+.drop strong{font-weight:600;color:var(--ink)}
+.drop small{color:var(--muted);font-size:13px}
+#preview{max-width:100%;max-height:240px;border-radius:8px;display:none}
+.or{display:flex;align-items:center;gap:12px;color:var(--faint);font-size:13px;margin:16px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--hair)}
+textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--hair-strong);border-radius:8px;padding:11px 12px}
+textarea{min-height:110px;resize:vertical}
+textarea::placeholder{color:var(--faint)}
+label.lab{display:block;font-size:14px;font-weight:500;color:var(--ink);margin-bottom:6px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid transparent;padding:11px 16px;transition:background .2s ease,border-color .2s ease}
+.primary{width:100%;background:var(--blue);color:var(--blue-ink);font-weight:600;font-size:16px;padding:14px}
+.primary:hover{filter:brightness(.95)}
+.primary:disabled{opacity:.6;cursor:wait}
+.ghost{background:var(--sky);color:var(--blue-text);font-weight:500}
+.ghost:hover{border-color:var(--blue)}
+.plain{background:transparent;border-color:var(--hair-strong);color:var(--ink);font-weight:500}
+.linkbtn{background:none;border:none;color:var(--blue-text);padding:0;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.note{color:var(--muted);font-size:14px;margin:10px 0 0}
+.err{background:var(--bad-bg);color:var(--bad);border-radius:8px;padding:12px 14px;margin-top:12px;display:none;font-size:15px}
+.loading{display:none;align-items:center;gap:12px;margin-top:14px;color:var(--muted);font-size:15px}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--hair-strong);border-top-color:var(--blue);animation:s .9s linear infinite;flex:none}
+@keyframes s{to{transform:rotate(360deg)}}
+#result{display:none}
+/* result */
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:9999px;padding:3px 10px;white-space:nowrap;vertical-align:middle}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.v-genuine,.p-low{background:var(--ok-bg);color:var(--ok)}
+.v-unsure,.p-medium{background:var(--warn-bg);color:var(--warn)}
+.v-scam,.p-high{background:var(--bad-bg);color:var(--bad)}
+.verdict p{margin:8px 0 0;color:var(--body)}
+.kicker{font-size:13px;font-weight:500;color:var(--faint);margin:0 0 6px}
+.rtitle{font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin:0 0 6px}
+.who{margin:0 0 10px;font-size:14px;font-weight:500;color:var(--muted)}
+.ddate{font-size:30px;font-weight:700;letter-spacing:-.025em;line-height:1.15;color:var(--ink);margin:0 0 10px;overflow-wrap:anywhere}
+.passed{background:var(--bad-bg);color:var(--bad);font-weight:600;font-size:15px;border-radius:8px;padding:9px 12px;margin:0 0 12px}
+.contacts{list-style:none;padding:0 !important;margin:0}
+.contacts li{display:grid;grid-template-columns:76px 1fr;column-gap:12px;row-gap:2px;padding:12px 0;border-top:1px solid var(--hair);margin:0 !important}
+.contacts li:first-child{border-top:none;padding-top:2px}
+.c-method{grid-row:span 3;font-size:13px;font-weight:500;color:var(--faint);padding-top:2px}
+.c-value{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.c-use{font-size:14px;color:var(--muted)}
+a.tel{font-weight:600;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.passed a{color:inherit;text-decoration:underline}
+.blurry{background:var(--warn-bg);border-color:transparent}
+.blurry .kicker{color:var(--warn)}
+.money{font-size:14px;color:var(--muted);margin:12px 0 0;padding-top:12px;border-top:1px solid var(--hair)}
+.first{background:var(--sky);border-color:transparent}
+.first .kicker{color:var(--blue-text)}
+.fs-action{font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.3;color:var(--ink);margin:0 0 8px}
+.card h3{font-size:16px;font-weight:600;color:var(--ink);margin:0 0 10px;letter-spacing:-.005em}
+.card ul,.card ol{margin:0;padding-left:1.25em}
+.card li{margin:6px 0;overflow-wrap:anywhere}
+.card li::marker{color:var(--faint)}
+.pairs{margin:0}.pairs dt{font-weight:600;color:var(--ink);margin-top:12px}.pairs dt:first-child{margin-top:0}.pairs dd{margin:2px 0 0;color:var(--body);overflow-wrap:anywhere}
+details.card summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary h3{margin:0}
+details.card summary::after{content:"";width:9px;height:9px;border-right:1.75px solid var(--muted);border-bottom:1.75px solid var(--muted);transform:rotate(45deg) translateY(-3px);transition:transform .2s ease;flex:none}
+details.card[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+details.card[open] summary{margin-bottom:10px}
+.script{white-space:pre-wrap;margin:0;overflow-wrap:anywhere}
+.reply{white-space:pre-wrap;font-family:"Source Serif 4",Georgia,serif;font-size:16px;line-height:1.55;color:var(--ink);background:var(--canvas);border:1px solid var(--hair);border-radius:8px;padding:14px;overflow-wrap:anywhere;margin:0 0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1 1 150px}
+footer{color:var(--faint);font-size:13px;line-height:1.55;margin-top:32px;padding-top:16px;border-top:1px solid var(--hair)}
+footer p{margin:6px 0}
+.kicker,.card h3,.note,.row button,.pill{unicode-bidi:plaintext}
+a{color:var(--blue-text);text-underline-offset:3px}
+strong{font-weight:600;color:var(--ink)}
+[dir="rtl"] .card ul,[dir="rtl"] .card ol{padding-left:0;padding-right:1.25em}
+@media (max-width:380px){.hero h1{font-size:34px}.ddate{font-size:26px}.card{padding:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="1.5"/><path d="M3 8l9 6 9-6"/></svg></span>Letter Lifeline</div>
+    <span class="tagpill">Free · No sign-up</span>
+  </div>
+
+  <div class="hero">
+    <h1>Understand any official letter <span class="hl">before</span> the deadline.</h1>
+    <p>Council, DWP, NHS, school, HMRC or a parking company. Take a photo and get a clear action plan in your own language.</p>
+  </div>
+
+  <section id="form">
+    <div class="card">
+      <p class="step">Step 1</p>
+      <p class="step-title">Add your letter</p>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="image/*">
+        <img id="preview" alt="Your letter">
+        <span id="dropText"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><br><strong>Take a photo or choose one</strong><br><small>Cover bank details and National Insurance numbers first</small></span>
+      </label>
+      <div class="or">or paste the text</div>
+      <label class="lab" for="text">Text of the letter, email or message</label>
+      <textarea id="text" placeholder="Paste the letter or text message here"></textarea>
+      <p class="note">No letter to hand? <button type="button" class="linkbtn" id="sample">Try a sample letter</button></p>
+    </div>
+
+    <div class="card">
+      <p class="step">Step 2</p>
+      <p class="step-title">Choose your language</p>
+      <label class="lab" for="lang">Explain it to me in</label>
+      <select id="lang">
+        <option>English</option><option>Urdu</option><option>Punjabi</option><option>Bengali</option>
+        <option>Somali</option><option>Arabic</option><option>Polish</option><option>Romanian</option>
+        <option>Gujarati</option><option>Tigrinya</option><option>Farsi</option><option>Ukrainian</option>
+        <option>Yoruba</option><option>Portuguese</option><option>Spanish</option><option>French</option>
+        <option>Chinese (Mandarin)</option><option>Turkish</option><option>Kurdish (Sorani)</option><option>Pashto</option>
+      </select>
+    </div>
+
+    <button class="primary" id="go">Explain my letter</button>
+    <div class="loading" id="loading"><div class="spin"></div><span>Reading your letter. This takes a few seconds.</span></div>
+    <div class="err" id="err" role="alert"></div>
+  </section>
+
+  <section id="result" aria-live="polite"></section>
+
+  <footer>
+    <p>Letter Lifeline is a free helper, not a lawyer or adviser. For court, eviction, bailiff or debt letters, get free advice from <a href="https://www.citizensadvice.org.uk/" target="_blank" rel="noopener">Citizens Advice</a> (0800 144 8848) or <a href="https://england.shelter.org.uk/" target="_blank" rel="noopener">Shelter</a>.</p>
+    <p>Your letter is sent to Google's Gemini AI to be read and is not stored by this site. Please cover names, bank details and National Insurance numbers before you upload.</p>
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let image = null;
+const RTL = ["Urdu","Arabic","Farsi","Kurdish (Sorani)","Pashto"];
+
+// Sample dates follow today, so the deadline is always still ahead in a demo.
+const ukDate = (d) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return ukDate(d); };
+const SAMPLE = () => `EXAMPLE CITY COUNCIL - Revenues Service
+Date: ${daysAgo(2)}
+Account reference: 40012345 (SAMPLE)
+
+COUNCIL TAX FINAL NOTICE
+
+Dear Resident,
+
+We wrote to you on ${daysAgo(20)} because your Council Tax instalments for 2026/27 are overdue. You have now lost your right to pay by instalments.
+
+The full balance of £1,486.32 is now due.
+
+If you do not pay the full amount within 7 days of the date of this notice, we will apply to the Magistrates' Court for a Liability Order without further warning. Costs of £125.00 will be added to your account when the summons is issued.
+
+If you are having difficulty paying, contact us immediately. You may be entitled to Council Tax Support.
+
+Pay online: www.examplecity.gov.uk/counciltax
+Telephone: 0121 000 0000 (Mon-Fri 9am-5pm)
+
+Revenues Manager`;
+
+$("sample").onclick = () => { $("text").value = SAMPLE(); clearImage(); $("text").focus(); };
+
+function clearImage(){ image = null; $("file").value = ""; $("preview").style.display = "none"; $("dropText").style.display = ""; }
+
+$("file").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    image = await shrink(f);
+    $("preview").src = "data:" + image.media_type + ";base64," + image.data;
+    $("preview").style.display = "block"; $("dropText").style.display = "none";
+  } catch { showErr("Sorry, that photo couldn't be opened. Please try a JPG or PNG."); }
+};
+
+function shrink(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => {
+      const max = 1800, s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      res({ media_type: "image/jpeg", data: c.toDataURL("image/jpeg", 0.85).split(",")[1] });
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+
+function showErr(m){ const e = $("err"); e.textContent = m; e.style.display = "block"; }
+
+$("go").onclick = async () => {
+  $("err").style.display = "none";
+  const text = $("text").value.trim();
+  if (!image && !text) return showErr("Please add a photo or paste the text of your letter first.");
+  $("go").disabled = true; $("loading").style.display = "flex";
+  try {
+    const r = await fetch("/api/explain", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ image, text, language: $("lang").value }) });
+    const d = await r.json().catch(() => ({ error: r.status === 429 ? "Lots of people are using this right now. Please wait a minute and try again." : "Something went wrong. Please try again." }));
+    if (!r.ok || d.error) throw new Error(d.error || "Something went wrong. Please try again.");
+    render(d.result);
+  } catch (e) { showErr(e.message); }
+  finally { $("go").disabled = false; $("loading").style.display = "none"; }
+};
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+// Only well-known official sites become clickable. Any other address the AI copied from a photo
+// could be misread by a character, so it stays plain text for the person to check against the letter.
+const OFFICIAL = /(^|\.)(gov\.uk|nhs\.uk|citizensadvice\.org\.uk|shelter\.org\.uk|moneyhelper\.org\.uk|stepchange\.org|nationaldebtline\.org|trafficpenaltytribunal\.gov\.uk|londontribunals\.gov\.uk|popla\.co\.uk)$/i;
+const telHref = (n) => "tel:" + String(n).replace(/[^\d+]/g, "").replace(/^0/, "+44");
+const telLink = (n) => `<a class="tel" dir="ltr" href="${telHref(n)}">${n}</a>`;
+const linkify = (s) => esc(s).replace(/\b((?:https?:\/\/|www\.)[^\s<]+[^\s<.,)])/g, (u) => {
+  let host = ""; try { host = new URL(u.startsWith("http") ? u : "https://" + u).hostname; } catch {}
+  return OFFICIAL.test(host) ? `<a class="ltr" dir="ltr" href="${u.startsWith("http") ? u : "https://" + u}" target="_blank" rel="noopener">${u}</a>` : `<strong class="ltr" dir="ltr">${u}</strong>`;
+}).replace(/(^|[\s(:])((?:\+44\s?|0)\d{2,4}[\s-]?\d{3,4}[\s-]?\d{3,4})(?=$|[\s).,;])/g, (m, pre, num) => `${pre}${telLink(num)}`);
+const pairs = (a, k, v) => Array.isArray(a) && a.length ? `<dl class="pairs">${a.filter((x) => x && x[k]).map((x) => `<dt>${esc(x[k])}</dt><dd>${linkify(x[v] || "")}</dd>`).join("")}</dl>` : "";
+const list = (a, tag = "ul") => Array.isArray(a) && a.length ? `<${tag}>${a.map((x) => `<li>${linkify(x)}</li>`).join("")}</${tag}>` : "";
+
+function render(r){
+  const out = $("result"); const lang = $("lang").value;
+  out.dir = RTL.includes(lang) ? "rtl" : "ltr";
+  // Trust the content over the flag: if the AI still found a deadline or steps, show the full plan.
+  const looksLikeLetter = r && (r.deadline?.date || (r.options?.length && r.next_steps?.length > 1));
+  if (!r || (r.is_letter === false && !looksLikeLetter)) {
+    out.innerHTML = `<div class="card"><p>${esc(r?.summary || "That doesn't look like a letter. Please try another photo.")}</p></div>${againBtn()}`;
+    return show();
+  }
+  const v = r.authenticity?.verdict || "unsure";
+  const vText = { genuine: "Looks genuine", scam: "Looks like a scam", unsure: "Can't confirm it's real" }[v] || "Can't confirm it's real";
+  const u = r.urgency || "medium";
+  const uText = { high: "Urgent", medium: "Act soon", low: "Not urgent" }[u] || "";
+  const dl = r.deadline || {};
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const passed = /^\d{4}-\d{2}-\d{2}$/.test(dl.iso || "") && new Date(dl.iso + "T23:59:59") < today;
+  const blurry = r.readable && r.readable !== "clear";
+  out.innerHTML = `
+    ${blurry ? `<div class="card blurry" role="note"><p class="kicker">Photo hard to read</p><p style="margin:0 0 6px"><strong>Some details may be missing or wrong.</strong> ${esc(r.readable_note || "")}</p><p style="margin:0">Take a clearer photo: letter flat, good light, fill the screen, no shadows. Always check numbers and dates against your letter.</p></div>` : ""}
+    <div class="card verdict"><p class="kicker">Is it real?</p><span class="pill v-${esc(v)}">${vText}</span><p>${esc(r.authenticity?.reason)}</p></div>
+    <div class="card">
+      <p class="kicker">What is it?</p>
+      <h2 class="rtitle" dir="auto">${esc(r.letter_type)}</h2>
+      ${uText ? `<p style="margin:0 0 10px"><span class="pill p-${esc(u)}">${uText}</span></p>` : ""}
+      ${r.sender ? `<p class="note" style="margin:0 0 4px">From: ${esc(r.sender)}</p>` : ""}
+      ${r.sender_is ? `<p class="who">${esc(r.sender_is)}</p>` : ""}
+      <p style="margin:0">${esc(r.summary)}</p>
+    </div>
+    ${dl.date || dl.what_to_do_by_then ? `<div class="card deadline">
+      <p class="kicker">Your deadline</p>
+      ${dl.date ? `<p class="ddate" dir="auto">${esc(dl.date)}</p>` : ""}
+      ${passed ? `<p class="passed" role="note">${passedText(r)}</p>` : ""}
+      ${dl.what_to_do_by_then ? `<p style="margin:0 0 6px"><strong>${esc(dl.what_to_do_by_then)}</strong></p>` : ""}
+      ${dl.if_missed ? `<p style="margin:0">${esc(dl.if_missed)}</p>` : ""}
+      ${dl.rule_from_letter ? `<p class="note" style="margin:8px 0 0">The letter says: “${esc(dl.rule_from_letter)}”</p>` : ""}
+      ${r.money ? `<p class="money">${esc(r.money)}</p>` : ""}
+    </div>` : ""}
+    ${r.first_step?.action ? `<div class="card first"><p class="kicker">Do this first</p><p class="fs-action">${linkify(r.first_step.action)}</p>${r.first_step.how ? `<p style="margin:0">${linkify(r.first_step.how)}</p>` : ""}</div>` : ""}
+    ${contactCard(r.contacts)}
+    ${r.options?.length ? `<div class="card"><h3>Your options</h3>${list(r.options)}</div>` : ""}
+    ${r.next_steps?.length ? `<div class="card"><h3>What to do next</h3>${list(r.next_steps, "ol")}<p class="note">Always check web addresses and phone numbers against your letter before you use them.</p>
+      ${r.documents_needed?.length ? `<h3 style="margin-top:14px">Get these ready</h3>${list(r.documents_needed)}` : ""}</div>` : ""}
+    ${r.find_on_letter?.length ? `<div class="card"><h3>Where to find things on your letter</h3>${pairs(r.find_on_letter, "item", "where")}</div>` : ""}
+    ${r.what_happens_if_nothing?.length ? `<div class="card"><h3>If you do nothing</h3>${list(r.what_happens_if_nothing, "ol")}</div>` : ""}
+    ${r.terms?.length ? `<details class="card"><summary><h3>What the words mean</h3></summary>${pairs(r.terms, "term", "meaning")}</details>` : ""}
+    ${r.your_rights?.length ? `<details class="card"><summary><h3>Your rights</h3></summary>${list(r.your_rights)}</details>` : ""}
+    ${r.phone_script ? `<details class="card"><summary><h3>What to say on the phone</h3></summary><p class="script">${linkify(r.phone_script)}</p></details>` : ""}
+    ${r.free_help ? `<div class="card"><h3>Free help</h3><p style="margin:0">${linkify(r.free_help)}</p></div>` : ""}
+    ${r.reply_letter ? `<div class="card" dir="ltr"><h3>Ready-to-send reply (in English)</h3><p class="note" style="margin:0 0 8px">Fill in the parts in [brackets] before you send it.</p><pre class="reply" id="reply">${esc(r.reply_letter)}</pre><div class="row"><button class="ghost" id="copy">Copy reply</button></div></div>` : ""}
+    <div class="row" style="margin-bottom:14px"><button class="plain" id="speak">Read it out loud</button><button class="plain" id="cal">Add reminder to calendar</button></div>
+    ${againBtn()}`;
+  if ($("copy")) $("copy").onclick = async () => { try { await navigator.clipboard.writeText(r.reply_letter); $("copy").textContent = "Copied ✓"; } catch { $("copy").textContent = "Select the text above to copy"; } };
+  $("speak").onclick = () => speak(r, lang);
+  $("cal").onclick = () => calendar(r);
+  if (!dl.date) $("cal").style.display = "none";
+  show();
+}
+
+const METHOD = { phone: "Phone", email: "Email", website: "Website", post: "Post", in_person: "In person" };
+const stripCheck = (x) => String(x || "").replace(/\s*\(?check (it|this|these) matches? your letter\)?\.?/gi, "").trim();
+function contactValue(c){
+  const v = stripCheck(c.value);
+  if (c.method === "phone") return telLink(v);
+  if (c.method === "email" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return `<a href="mailto:${esc(v)}">${esc(v)}</a>`;
+  if (c.method === "website") return linkify(v);
+  return `<span style="white-space:pre-line">${esc(v)}</span>`;
+}
+function contactCard(list){
+  const items = (Array.isArray(list) ? list : []).filter((c) => c && c.value);
+  if (!items.length) return "";
+  return `<div class="card"><h3>How to contact them</h3><ul class="contacts">${items.map((c) => `<li><span class="c-method">${METHOD[c.method] || esc(c.method)}</span><span class="c-value">${contactValue(c)}</span>${c.use_for ? `<span class="c-use">${esc(stripCheck(c.use_for))}</span>` : ""}${c.hours ? `<span class="c-use">${esc(c.hours)}</span>` : ""}</li>`).join("")}</ul><p class="note">Check these match your letter before you use them. Tap a phone number to call.</p></div>`;
+}
+function passedText(r){
+  const phone = (r.contacts || []).find((c) => c.method === "phone" && c.value);
+  const who = esc(r.sender || "the sender");
+  const ca = `Citizens Advice on ${telLink("0800 144 8848")}`;
+  return phone ? `This date has already passed. Call ${who} today on ${telLink(phone.value)}, or get free advice from ${ca}.`
+               : `This date has already passed. Get free advice today from ${ca}.`;
+}
+function againBtn(){ return `<button class="primary" onclick="reset()">Explain another letter</button>`; }
+function show(){ $("form").style.display = "none"; $("result").style.display = "block"; window.scrollTo({ top: 0, behavior: "smooth" }); }
+function reset(){ speechSynthesis?.cancel(); $("result").style.display = "none"; $("form").style.display = "block"; $("text").value = ""; clearImage(); window.scrollTo({ top: 0 }); }
+
+const LANGCODE = { English:"en-GB", Urdu:"ur", Punjabi:"pa", Bengali:"bn", Somali:"so", Arabic:"ar", Polish:"pl", Romanian:"ro", Gujarati:"gu", Tigrinya:"ti", Farsi:"fa", Ukrainian:"uk", Yoruba:"yo", Portuguese:"pt", Spanish:"es", French:"fr", "Chinese (Mandarin)":"zh-CN", Turkish:"tr", "Kurdish (Sorani)":"ckb", Pashto:"ps" };
+function speak(r, lang){
+  if (!("speechSynthesis" in window)) return alert("Your browser can't read aloud.");
+  speechSynthesis.cancel();
+  const parts = [r.authenticity?.reason, r.letter_type, r.summary, r.first_step?.action, r.first_step?.how, r.deadline?.date, r.deadline?.what_to_do_by_then, r.deadline?.if_missed, ...(r.next_steps || [])].filter(Boolean).join(". ");
+  const u = new SpeechSynthesisUtterance(parts); u.lang = LANGCODE[lang] || "en-GB"; u.rate = 0.95;
+  speechSynthesis.speak(u);
+}
+
+function calendar(r){
+  const d = new Date(r.deadline.iso || r.deadline.date); if (isNaN(d)) return alert("Please add this date to your calendar: " + r.deadline.date);
+  d.setDate(d.getDate() - 2); if (d < new Date()) d.setTime(Date.now());
+  const ymd = d.toISOString().slice(0,10).replace(/-/g,""); const next = new Date(d.getTime() + 864e5).toISOString().slice(0,10).replace(/-/g,"");
+  const clean = (s) => String(s || "").replace(/[\r\n]+/g, " ").replace(/[,;]/g, "\\$&");
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Letter Lifeline//EN","BEGIN:VEVENT","UID:"+Date.now()+"@letterlifeline",
+    "DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART;VALUE=DATE:"+ymd,"DTEND;VALUE=DATE:"+next,
+    "SUMMARY:"+clean("Deadline in 2 days: " + r.letter_type),"DESCRIPTION:"+clean(r.deadline.what_to_do_by_then + " Deadline: " + r.deadline.date),"END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "letter-deadline.ics"; a.click();
+}
+</script>
+</body>
+</html>
