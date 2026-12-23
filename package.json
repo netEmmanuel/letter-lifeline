@@ -1,6 +1,7 @@
 {
   "name": "letter-lifeline",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "node dev-server.mjs"

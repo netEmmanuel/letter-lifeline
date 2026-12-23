@@ -1,0 +1,24 @@
+name: Language correction or request
+description: Correct wording in a language you speak, or ask for a new one
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Which language?
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What should change?
+      description: For a correction, include the current wording and what it should say. Please don't include personal details.
+    validations:
+      required: true
+  - type: dropdown
+    id: fluent
+    attributes:
+      label: Do you speak this language?
+      options:
+        - "Yes, fluently"
+        - "Yes, a little"
+        - "No"

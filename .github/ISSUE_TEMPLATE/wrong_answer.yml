@@ -1,0 +1,38 @@
+name: Wrong or unclear answer
+description: Tell us when an explanation was wrong, vague or hard to follow
+body:
+  - type: markdown
+    attributes:
+      value: "**Please don't include a real letter or anyone's personal details.** Everything here is public."
+  - type: input
+    id: letter
+    attributes:
+      label: What kind of letter was it?
+      placeholder: Council tax reminder
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Which language did you choose?
+      placeholder: Polish
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What was wrong or unclear?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should it have said?
+      description: Add a link to an official source if you have one.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I have not included a real letter or anyone's personal details
+          required: true
