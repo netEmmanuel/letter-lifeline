@@ -2,6 +2,7 @@
 
 **Understand any official letter before the deadline.**
 
+- Live app: [letter-lifeline.vercel.app](https://letter-lifeline.vercel.app)
 - Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Report a problem or suggest an idea: [Issues](https://github.com/netEmmanuel/letter-lifeline/issues)
 
